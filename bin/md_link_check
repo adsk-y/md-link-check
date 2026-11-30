@@ -1,0 +1,24 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../lib/md_link_check'
+
+args = ARGV.dup
+strict = args.delete('--strict')
+paths = args.reject { |arg| arg.start_with?('--') }
+
+if paths.empty?
+  warn 'usage: md-link-check FILE.md [FILE.md ...] [--strict]'
+  exit 2
+end
+
+problems = []
+paths.each do |path|
+  MdLinkCheck.report(path, MdLinkCheck.check_file(path)).each do |line|
+    puts line
+    problems << line
+  end
+end
+
+puts "checked #{paths.length} file(s), #{problems.length} broken link(s)"
+exit(strict && !problems.empty? ? 1 : 0)
